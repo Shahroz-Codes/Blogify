@@ -1,8 +1,9 @@
-const { Schema } = require("mongoose")
-const crypto = require('crypto');
+const { Schema, model } = require("mongoose")
+const { createHmac,randomBytes } = require('crypto');
+const { createTokenForUser } = require("../services/auth");
 
 const userSchema = new Schema({
-    fullname: {
+    fullName: {
         type: String,
         required: true,
     },
@@ -13,7 +14,6 @@ const userSchema = new Schema({
     },
     salt: {
         type: String,
-        required: true,
     },
     password: {
         type: String,
@@ -32,10 +32,31 @@ const userSchema = new Schema({
 
 userSchema.pre('save', function (next) {
     if (this.isModified('password')) {
-        this.salt = crypto.randomBytes(16).toString('hex');
-        this.password = crypto.pbkdf2Sync(this.password, this.salt, 1000, 64, 'sha512').toString('hex');
+        this.salt = randomBytes(16).toString('hex');
+        this.password = createHmac("sha256", this.salt)
+            .update(this.password)
+            .digest('hex')
     }
-    next();
+    next();  
+})
+
+userSchema.static("matchPasswordAndGenerateToken", async function (email, password) {
+   const user =  await  this.findOne({ email })
+    if (!user) throw new Error('User not found')
+    const salt = user.salt
+    const hashedPassword = user.password
+    const userPasswordHash = createHmac("sha256", salt)
+        .update(password)
+        .digest('hex')
+
+    if (hashedPassword !== userPasswordHash) throw new Error('incorrect password')
+    
+    const token = createTokenForUser(user)
+
+
+    return token
+
+
 })
 
 const User = model('user', userSchema)

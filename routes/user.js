@@ -1,17 +1,33 @@
-const {Router} = require('express');
+const { Router } = require('express');
 const router = Router();
 const User = require("../models/user")
 
-router.get('/login',(req,res)=>{
+router.get('/login', (req, res) => {
     return res.render('login');
 })
 
-router.get('/signup',(req,res)=>{
+router.get('/signup', (req, res) => {
     return res.render('signup');
 })
 
-router.post('/signup',async (req,res)=>{
-    const {fullName , email, password } = req.body
+router.get('/logout', (req, res) => {
+    res.clearCookie('token').redirect('/')
+})
+
+router.post('/login', async (req, res) => {
+    try {
+        const { email, password } = req.body
+        const token = await User.matchPasswordAndGenerateToken(email, password)
+        return res.cookie('token', token).redirect('/');
+    } catch (error) {
+        return res.render('login',{error: 'Incorrect email or Password'})
+    }
+
+})
+
+
+router.post('/signup', async (req, res) => {
+    const { fullName, email, password } = req.body
     await User.create({
         fullName,
         email,
