@@ -8,7 +8,23 @@
 
 <body>
     <%- include('../utils/nav') %>
-    <%= JSON.stringify(user) %>
+        <div class="container mt-4">
+            <h1>Welcome to the Homepage</h1>
+            <p>This is the main page of our website.</p>
+            <div class="blog-posts">
+                <h2>Blog Posts</h2>
+                <% blogs.forEach(function(blog) { %>
+                    <div class="card" style="width: 18rem;">
+                        <img src="..." class="card-img-top" alt="...">
+                        <div class="card-body">
+                            <h5 class="card-title"> <%= blog.title %></h5>
+                            <p class="card-text"><%= blog.content %></p>
+                            <a href="#" class="btn btn-primary">Go somewhere</a>
+                        </div>
+                    </div>
+                    <% }); %>
+            </div>
+        </div>
 </body>
 <%- include('../utils/scripts') %>
 

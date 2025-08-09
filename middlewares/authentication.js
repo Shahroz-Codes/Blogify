@@ -3,7 +3,7 @@ const { validateToken } = require('../services/auth');
 function checkForAuthenticationCookie(cookieName) {
     return (req, res, next) => {
         const token = req.cookies[cookieName];
-        console.log("🍪 Token from cookie:", token);
+        // console.log("🍪 Token from cookie:", token);
 
         if (!token) {
             req.user = null;
