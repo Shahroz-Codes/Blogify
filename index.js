@@ -5,6 +5,7 @@ const { connectToMongoDB } = require('./DBconnection')
 const cookieParser = require('cookie-parser')
 const { checkForAuthenticationCookie } = require('./middlewares/authentication');
 const Blog = require('./models/blog')
+const path = require('path')
 
 //routes
 const userRoute = require("./routes/user");
@@ -17,7 +18,9 @@ app.use(express.urlencoded({ extended: false }))
 app.use(express.json());
 app.use(cookieParser())
 app.use(checkForAuthenticationCookie('token'))
+app.use(express.static(path.resolve('./public')))
 
+//
 app.set('view engine', 'ejs');
 app.set('views', './views');
 
@@ -33,6 +36,6 @@ app.get('/', async (req, res) => {
 
 app.use('/user', userRoute)
 
-app.use('/blog', blogRoute)
+app.use('/blog', express.static(path.resolve('./public')), blogRoute)
 
 app.listen(PORT, () => { console.log(`Server is running on port ${PORT}`); });

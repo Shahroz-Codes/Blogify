@@ -23,6 +23,16 @@ router.get('/add', (req, res) => {
         user: req.user,
     });
 })
+router.get('/:id', async(req, res) => {
+    const blog = await Blog.findById(req.params.id)
+    // console.log(blog);
+  
+    return res.render('blog', {
+        user: req.user,
+        blog,
+    });
+})
+
 
 router.post('/', upload.single('coverImage'), (req, res) => {
     console.log(req.body);
@@ -36,7 +46,7 @@ router.post('/', upload.single('coverImage'), (req, res) => {
         createdby: req.user._id,
         coverImage: `uploads/${req.file.filename}`
     })
-    return res.redirect('/blog/_id')
+    return res.redirect('/blog/id')
 })
 
 router.get('/signup', (req, res) => {
